@@ -66,19 +66,20 @@ Sam changed that sentence as this arrived:
      "block_now":"# Delivery logs {#storage .unnumbered}\n\nDelivery logs keep (per the data policy) the full payload and []{.comment-start #__c1}the customer API key[]{.comment-end #__c1} for 90 days.\n…"},
     {"index":1,"status":"skipped","reason":"depends on item 'e1', which failed"},
     {"index":2,"status":"applied"}
-  ]
+  ],
+  "still_open": "`done` asked to close this review, but not every item applied, so it stays open: …"
 }
 ```
 
-The rollout reply is written, so it isn't sent again. Sam's words are new, so they stay. `done:true` closed the review, so a new one is needed.
+The rollout reply is written, so it isn't sent again. Sam's words are new, so they stay. An item failed, so `done:true` left the review open (`still_open`): no new `open_review` is needed.
 
 ## Resubmit
 
-`open_review` with the same arguments returns `r4`. The agenda is the same, because the cursor moves only on a clean submit, but that thread now shows `needs_reply: false`. Send only the two items left:
+On the same review, `r3`, send only the two items left:
 
 ```json
 {
-  "review": "r4",
+  "review": "r3",
   "mode": "suggest",
   "group": "webhook review",
   "done": true,
@@ -90,4 +91,4 @@ The rollout reply is written, so it isn't sent again. Sam's words are new, so th
 }
 ```
 
-All items report `applied`, so the cursor moves. Tell the user what was suggested and answered, each linked to its `url` (`[the API key wording](https://codoc.sassysaas.cc/d/d1?suggestion=s5)`), and that Sam's edit landed mid-round.
+All items report `applied`, so the review closes and the cursor moves. Tell the user what was suggested and answered, each linked to its `url` (`[the API key wording](https://codoc.sassysaas.cc/d/d1?suggestion=s5)`), and that Sam's edit landed mid-round.

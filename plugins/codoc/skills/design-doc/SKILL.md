@@ -70,6 +70,8 @@ Whenever the text says what happens in turn (a request through its checks, a loo
 - **Numbered steps**, by default. One step per item, in the order it happens, each starting with what acts (the page, core, the workflow, the model). A step that branches says where each answer goes, in the step itself. A step the argument rests on carries its code link. A line before the list says what the steps achieve; a line after it, only if needed, what holds at the end.
 - **A Mermaid `sequenceDiagram`**, when three or more parts pass messages back and forth and the order between them is the point: a loop between a workflow, a vendor and core, or a race between two writers. If its labels say everything, the diagram stands alone. If any step needs more (the checks, what fails and how, what is kept), the diagram starts with `autonumber` and numbered steps follow it: every step, one per arrow, with the same numbers, so the reader can go from either to the other. Keep the diagram to the process the design turns on, about a dozen messages; any other process in the document stays a list. A `;` in a message breaks the diagram; use a comma.
 
+Other parts of the document refer to a step by a live link to its label (`1. {#drop-dbs}` on the step, `step [](#drop-dbs){.live}` where it is cited), never by its typed number, which goes stale when a step is added.
+
 You know you are writing a process when the sentences only make sense in their order, or when "then", "next" or "once" link them. A rule that holds at every step (who may, a limit) stays a sentence or a bullet beside the steps.
 
 A paragraph that reads one step after another:
