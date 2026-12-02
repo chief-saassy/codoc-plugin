@@ -160,9 +160,14 @@ Attributes go at the end of a heading line, on a list item's first line, and alo
 | `start=3` | item | the list starts at 3 |
 | `.continue` | item | carry on from the previous list, instead of restarting |
 | `depth=2` | paragraph | the list depth its text lines up with, where indentation can't say |
+| `.empty` | alone, then a blank line | an empty paragraph: `{.empty}`, or `{#x .empty}` to name it |
+| `.decision` | item with a box or option | the list is a question for the reader, on every item of it |
 
 A list item can have a tick box: `- [ ] the text`, ticked `- [x] the text`, and `1. [ ] the text` on a numbered item. The box goes straight after the marker and before any attributes: `1. [ ] {#pay format="(a)"}`. Text that starts with brackets is escaped, `\[ ]`, so it stays words. Ticking and unticking are edits, never suggestions.
-| `.empty` | alone, then a blank line | an empty paragraph: `{.empty}`, or `{#x .empty}` to name it |
+
+A list can be a choice list, whose items are options to pick one from: `- ( ) the text`, picked `- (x) the text`, `1. ( ) {#pay}` on a numbered item, in the box's place. Every item at the list's level is an option, or none is (`mixed_choice`), and at most one is `(x)` (`two_picks`); items nested under an option are its own, not options. Picking is an edit, as ticking is: in suggest mode a suggestion may add a `( )` option, or a whole new choice list, but never `(x)`, and turning an existing list into a choice list or back can't be suggested. Text that starts with `( )` is escaped, `\( )`, so it stays words.
+
+A list of boxes or options that asks the reader to decide carries the decision mark, `{.decision}`, after the box or option on every item of the list, sharing the braces with a name: `- [ ] {.decision}`, `- ( ) {#cap .decision}`. The words go on the next line. Every item carries it or none does, and only boxes and options can (`mixed_decision`). A suggestion may add a marked list, or a marked item to one, but can't mark or unmark a list that is there. Markdown exported for elsewhere (portable Markdown, Word, Google Docs) drops the mark; Codoc's source Markdown keeps it.
 
 An image's caption is the lines after it, up to a blank line, and its name goes on the line above.
 
@@ -237,7 +242,7 @@ The agenda covers what is new since your last clean submit; a partial failure br
 
 `version`, `results: [{key?, index, status, created?, urls?, reason?, code?, block_now?, details?, note?}]`, `changed: {ref: markdown}` (with `numbering` when the numbering block changed), `also_changed?: {ref: markdown}`, `also_changed_since?`, `warnings`, `notes?`.
 
-Use `changed` and `also_changed` as your current text. `warnings` lists problems your change introduced, such as a dangling reference (`dangling-ref`), a diagram that doesn't parse (`invalid-diagram`), or a number the document shows typed as words, such as "Section 4.1" (`number_in_words`, whose `message` says which `[](#label){.live}` to write, or `[words](#label)` in a comment); the change still applied, so fix them yourself, in this round or the next. The `warnings` of `open_review` and `read_document` are every current problem, `{block, kind, target?, line?, error?, message}`: tell the user about those you didn't cause, and leave them unless asked. Common failure codes:
+Use `changed` and `also_changed` as your current text. `warnings` lists problems your change introduced, such as a dangling reference (`dangling-ref`), a diagram that doesn't parse (`invalid-diagram`), or a list that reads like a question with no decision mark (`unmarked_decision`: add `{.decision}` to each item, or reword a to-do list), or a number the document shows typed as words, such as "Section 4.1" (`number_in_words`, whose `message` says which `[](#label){.live}` to write, or `[words](#label)` in a comment); the change still applied, so fix them yourself, in this round or the next. The `warnings` of `open_review` and `read_document` are every current problem, `{block, kind, target?, line?, error?, message}`: tell the user about those you didn't cause, and leave them unless asked. Common failure codes:
 
 | code | do |
 |---|---|
@@ -256,8 +261,11 @@ Use `changed` and `also_changed` as your current text. `warnings` lists problems
 | `unsupported_syntax` | Your text has Markdown Codoc has no form for, which the message names with its line: a backslash or two spaces at a line's end is a line break, and Codoc has none inside a paragraph. Write the lines as separate paragraphs, with a blank line between them. See *Not in Codoc*. |
 | `misplaced_attributes` | A `{…}` line has nothing under it to describe, and would show as text. Put it directly above its block, or on a list item's first line. To delete a block, send its `block` with `text: ""`. |
 | `structural_not_suggestible` | Comment instead, or ask the user for direct edits. |
-| `tick_in_suggestion` | A suggestion can add a box, `[ ]`, but not tick it. Write `[ ]`; the reader ticks it. |
-| `tick_on_proposed` | That item is proposed by a pending suggestion, so its box can't change in an edit. Leave it until the suggestion is accepted. |
+| `tick_in_suggestion` | A suggestion can add a box, `[ ]`, or an option, `( )`, but not tick or pick it. Write `[ ]` or `( )`; the reader decides. |
+| `tick_on_proposed` | That item is proposed by a pending suggestion, so its box or option can't change in an edit. Leave it until the suggestion is accepted. |
+| `two_picks` | A choice list has at most one `(x)`. Move the pick, `(x)` to `( )` and another `( )` to `(x)`, in one edit; nothing was written. |
+| `mixed_choice` | Every item of a choice list is an option, `( )` or `(x)`: a list can't mix them with `[ ]` boxes or bare items. Write the list you mean; nothing was written. |
+| `mixed_decision` | `{.decision}` goes on every item of a list of boxes or options, or on none, and never on an item with no box. Nothing was written. |
 | `unread_comments` | Read the new comments before resolving. |
 | `review_closed` | `open_review`, then resubmit. |
 | `core_interrupted` | The call was cut off, as when Codoc restarts for a release. Send the same call again after a few seconds; nothing is done twice. A transport error such as a reset connection means the same. |

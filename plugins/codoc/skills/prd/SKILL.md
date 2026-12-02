@@ -72,10 +72,11 @@ The same as steps:
 
 ## Decisions are tick boxes
 
-Each question only the reader can answer, and each call of yours they should check, is a decision written as the `codoc` skill's *Choices are tick boxes* says: one answer you recommend with an `Approve` box, or a real pick as "Tick one:". In a PRD:
+Each question only the reader can answer, and each call of yours they should check, is a decision written as the `codoc` skill's *Choices are tick boxes and choice lists* says: one answer you recommend with a marked `Approve` box (`- [ ] {.decision}`), or a real pick as a marked choice list (`- ( ) {.decision}`), with *Pick:* naming who decides when there are several reviewers. In a PRD:
 
 - **Each decision sits in the section it decides**, straight after the information it depends on, so the reader approves once they have read what is being done. Never gather them in the summary; the summary says how many wait.
 - **Ticked boxes stay** as the record of what was approved, and a ticked question is settled: build on it.
+- **Only what needs the reader's word gets a box.** Small calls are marked *(writer's call)* in the text, with no box. A section with nothing to decide has no box.
 
 ## Revising
 
