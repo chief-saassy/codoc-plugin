@@ -19,14 +19,14 @@ Don't try to get around a block another way.
 
 ## One image out of a document
 
-When the person wants an image from a document, to see it or to have the file, use `view_image(doc, block)` with the name above its `![alt](codoc-image:…)` line in `read_document`, or `view_image(doc, image)` with its `sha256-…`. It comes as an image beside the answer: show it. To save the file, fetch `download_url` with `curl -sS -o <filename> '<download_url>'` within 15 minutes. The link is a secret: never put it in a document or comment. Never export the whole document to get one picture.
+When the person wants an image from a document, to see it or to have the file, use `view_image(doc, block)` with the name above its `![alt](codoc-image:…)` line in `read_document`, or `view_image(doc, image)` with its `sha256-…`. It comes as an image beside the answer, and clients that show tool images (Claude Code does) show it to the person with that answer: don't send it again, refer to it in your reply. To save the file, fetch `download_url` with `curl -sS -o <filename> '<download_url>'` within 15 minutes. The link is a secret: never put it in a document or comment. Never export the whole document to get one picture.
 
 ## Assets
 
 Assets are what an organisation shares across documents: chart themes, Mermaid themes and images such as a logo. A theme is for charts or for Mermaid, never both. A chart's data is never an asset: it stays with its chart, and if it is needed again, add it again.
 
 - **Look first.** `list_assets(type?)` shows what you can see. Use what exists rather than making your own.
-- **Show one in chat.** `view_asset(asset, version?)` gives an image as an image beside the answer, so show it to the user, and a theme as its JSON.
+- **Show one in chat.** `view_asset(asset, version?)` gives an image as an image beside the answer, which clients that show tool images (Claude Code does) show to the person, so refer to it rather than sending it again; a theme comes as its JSON.
 - **Use an image.** `use_asset(asset, doc)` answers its `markdown`: add that with an edit.
 - **An image starts private,** since it may show something sensitive. Pass `orgAccess: "viewer"` only for one meant to be shared, such as a logo, and ask the user if you aren't sure. Themes start visible to the organisation.
 - **Add one when asked.** `create_asset(title, description, type, data)`, with a description saying what it's for. `type` is `chart_theme`, `mermaid_theme` or `image`. Only agents create themes: people can upload images and make small tweaks, so anything more detailed in a theme is your job.

@@ -56,6 +56,12 @@ Only this format is read. The older forms (`{#sec:x}`, `@sec:x`, `block: "sec:x"
 
 - **A line break inside a paragraph.** A paragraph, a list item's text and a table cell are each one run of text. A single newline joins the lines with a space, as in any Markdown: that is how one sentence per line stays one paragraph. A hard break, a backslash or two spaces at a line's end, is refused in an edit with `unsupported_syntax`, and joined with a space by `create_document` (`line_break_joined`). For lines of their own, such as an address or a sign-off, write each line as its own paragraph, with a blank line between them.
 
+## Limits to plan around
+
+- **A block's name is retired with it.** Once a block with `{#fees}` has been deleted, no later edit can give `fees` to another block: it is refused. Give the new block another name. Only within one call in edit mode can a new block take the name of one that call deletes, and then it takes that block's place.
+- **Delete nested list items before their parent.** Deleting a list item whose nested items stay is refused when they would be left more than one level deeper than the item above them. Delete or outdent the nested items first, in an earlier edit of the same call or in the same edit as the parent.
+- **Two new sections that link to each other go in one edit.** Edits apply in order, so in separate edits the first one's link to a section only the second adds is refused. Write both sections in the same `new`, or add them first and put the links in later edits.
+
 ## Block quotes
 
 A block quote is Markdown's: `> ` before every line of each block in it. Any block can be quoted: paragraphs, headings, lists, tick boxes, code, diagrams, charts, tables, images and page breaks. In the app a quote is indented behind a rule down its left side.
@@ -108,7 +114,7 @@ One edit that changes someone's proposed text and plain text as well is still on
 
 ## Whole-block replacement
 
-`{"edit":{"block":"fees","text":"…"}}` replaces the block. Send it as you read it, with every span and marker intact, and with your changes as plain text. A rewrite that leaves a comment's markers out and rewords its words puts the comment on the whole block. It is refused if anyone else changed the block since you read it. Deleting a paragraph may take its thread lines with it; those threads become orphaned.
+`{"edit":{"block":"fees","text":"…"}}` replaces the block. On a heading or a list item, text holding just that line (`# New title {#fees}`) replaces the heading or item alone: the blocks under it stay. Text holding the heading and what is under it, as `blocks` shows a section, replaces the section. Send it as you read it, with every span and marker intact, and with your changes as plain text. A rewrite that leaves a comment's markers out and rewords its words puts the comment on the whole block. It is refused if anyone else changed the block since you read it. Deleting a paragraph may take its thread lines with it; those threads become orphaned.
 
 ## Images
 
@@ -116,7 +122,9 @@ An image is a line `![alt text](codoc-image:sha256-…)` with its caption on the
 
 ## Code blocks
 
-A fenced block with its language, ```` ```ts ````, is shown as code with line numbers. Keep each line to 100 characters or fewer: that fits the page's text column, and a longer line makes the reader scroll sideways inside the block. Wrap long lines where the language allows, break a long shell command with `\` continuations, and shorten long literals (a hash, a URL, a JSON value) or move them to their own line, rather than letting a line run past 100.
+A fenced block with its language, ```` ```ts ````, is shown as code with line numbers. Change the language on the fence line, in edit mode.
+
+A list item holds only its words: a code block or a table can't sit inside one. Put it after the item, at the margin with no spaces before it. Indented under an item, an edit refuses it (`block_in_list_item`).
 
 ## Mermaid diagrams
 
@@ -159,6 +167,8 @@ Attributes go at the end of a heading line, on a list item's first line, and alo
 | `format="(a)"` | item | this list's look from here. `(a)`, `a.`, `A`, `(i)`, `i`, `I`, `1.`, `(1)`, `01`, `bullet` |
 | `start=3` | item | the list starts at 3 |
 | `.continue` | item | carry on from the previous list, instead of restarting |
+
+An item with `start=` or `.continue`, or a `format=` that changes the list's look, starts a new list, and a new question in a choice or decision list. Two lists with nothing between them read as one, as in Markdown, so to start a separate one give its first item `{start=1}`: `- [ ] {start=1 .decision}`, `1. ( ) {start=1}`. `create_document` does this for you where options, or the decision mark, start or stop; an edit is refused (`mixed_choice`, `mixed_decision`) until you write it.
 | `depth=2` | paragraph | the list depth its text lines up with, where indentation can't say |
 | `.empty` | alone, then a blank line | an empty paragraph: `{.empty}`, or `{#x .empty}` to name it |
 | `.decision` | item with a box or option | the list is a question for the reader, on every item of it |
@@ -242,7 +252,7 @@ The agenda covers what is new since your last clean submit; a partial failure br
 
 `version`, `results: [{key?, index, status, created?, urls?, reason?, code?, block_now?, details?, note?}]`, `changed: {ref: markdown}` (with `numbering` when the numbering block changed), `also_changed?: {ref: markdown}`, `also_changed_since?`, `warnings`, `notes?`.
 
-Use `changed` and `also_changed` as your current text. `warnings` lists problems your change introduced, such as a dangling reference (`dangling-ref`), a diagram that doesn't parse (`invalid-diagram`), or a list that reads like a question with no decision mark (`unmarked_decision`: add `{.decision}` to each item, or reword a to-do list), or a number the document shows typed as words, such as "Section 4.1" (`number_in_words`, whose `message` says which `[](#label){.live}` to write, or `[words](#label)` in a comment); the change still applied, so fix them yourself, in this round or the next. The `warnings` of `open_review` and `read_document` are every current problem, `{block, kind, target?, line?, error?, message}`: tell the user about those you didn't cause, and leave them unless asked. Common failure codes:
+Use `changed` and `also_changed` as your current text. `warnings` lists problems your change introduced, such as a dangling reference (`dangling-ref`), a diagram that doesn't parse (`invalid-diagram`), a list that reads like a question with no decision mark (`unmarked_decision`: add `{.decision}` to each item, as `( )` options when one is to be picked, or reword a to-do list), a marked list of boxes that reads like a pick (`boxes_for_a_pick`: make it a choice list, `- ( ) {.decision}`), or a number the document shows typed as words, such as "Section 4.1" (`number_in_words`, whose `message` says which `[](#label){.live}` to write, or `[words](#label)` in a comment); the change still applied, so fix them yourself, in this round or the next. The `warnings` of `open_review` and `read_document` are every current problem, `{block, kind, target?, line?, error?, message}`: tell the user about those you didn't cause, and leave them unless asked. Common failure codes:
 
 | code | do |
 |---|---|
@@ -259,13 +269,15 @@ Use `changed` and `also_changed` as your current text. `warnings` lists problems
 | `misplaced_id` | A `{#…}` is where no id can go, and would show as text. Put it alone on the line directly above the block, on a list item's first line, or at the end of a heading. If your `old` stopped just before a heading's id, include the id in `old` and `new`. To show it as words, write `\{#`. |
 | `misplaced_page_break` | A `\newpage` is inside a paragraph, a list item's text or a table, or has no blank line above or below it. Put it alone on its line, at the margin, with a blank line on each side; in a list, at the margin between two items. See *Page breaks*. |
 | `unsupported_syntax` | Your text has Markdown Codoc has no form for, which the message names with its line: a backslash or two spaces at a line's end is a line break, and Codoc has none inside a paragraph. Write the lines as separate paragraphs, with a blank line between them. See *Not in Codoc*. |
+| `block_in_list_item` | A code block or a table is indented under a list item. Put it after the item, at the margin with no spaces before it. |
+| `no_change` | The edit asked for a change and nothing could be written: most often a list item's words sent whole without its `- ` or `1. `, which keeps it. To make an item normal text, use `old` and `new` on its first line: `{ block, old: "- its words", new: "its words" }`. A block sent exactly as it reads is `applied` and writes nothing. |
 | `misplaced_attributes` | A `{…}` line has nothing under it to describe, and would show as text. Put it directly above its block, or on a list item's first line. To delete a block, send its `block` with `text: ""`. |
 | `structural_not_suggestible` | Comment instead, or ask the user for direct edits. |
 | `tick_in_suggestion` | A suggestion can add a box, `[ ]`, or an option, `( )`, but not tick or pick it. Write `[ ]` or `( )`; the reader decides. |
 | `tick_on_proposed` | That item is proposed by a pending suggestion, so its box or option can't change in an edit. Leave it until the suggestion is accepted. |
 | `two_picks` | A choice list has at most one `(x)`. Move the pick, `(x)` to `( )` and another `( )` to `(x)`, in one edit; nothing was written. |
-| `mixed_choice` | Every item of a choice list is an option, `( )` or `(x)`: a list can't mix them with `[ ]` boxes or bare items. Write the list you mean; nothing was written. |
-| `mixed_decision` | `{.decision}` goes on every item of a list of boxes or options, or on none, and never on an item with no box. Nothing was written. |
+| `mixed_choice` | Every item of a choice list is an option, `( )` or `(x)`: a list can't mix them with `[ ]` boxes or bare items. Write the list you mean; to start a separate list right after another, give its first item `{start=1}`. Nothing was written. |
+| `mixed_decision` | `{.decision}` goes on every item of a list of boxes or options, or on none, and never on an item with no box. An Approve box straight after another list is in that list unless its first item starts a new one: `- [ ] {start=1 .decision}`. Nothing was written. |
 | `unread_comments` | Read the new comments before resolving. |
 | `review_closed` | `open_review`, then resubmit. |
 | `core_interrupted` | The call was cut off, as when Codoc restarts for a release. Send the same call again after a few seconds; nothing is done twice. A transport error such as a reset connection means the same. |
@@ -295,6 +307,7 @@ Markdown written elsewhere is turned into this first, and every change is listed
 | `![alt](picture.png)` | a link to it (upload it to show it) | `image_kept_as_link` |
 | two spaces, `\` or `<br>` at a line's end | a space: a paragraph is one run of text (*Not in Codoc*) | `line_break_joined` |
 | block quotes, nested ones too | kept, with everything in them (*Block quotes*); more than six deep is kept at six | `kept_as_text` only past six |
+| a code block or a table indented under a list item | the same block after the item, at the margin | `moved_out_of_list` |
 | footnotes, task boxes, raw HTML | kept as text | `kept_as_text` |
 | `{#…}` where no id can go | kept as text. In a draft of your own this is a mistake: fix it with an edit | `kept_as_text` |
 | `[]{#x}` at the start of a paragraph | the paragraph named `x` | none |

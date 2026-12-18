@@ -96,6 +96,17 @@ Starting a run makes sure an agent runs once at a time per document:
 3. Core starts the workflow with the run id and a copy of the agent, so a change mid-run doesn't reach it.
 ```
 
+## Blocks a reader takes in at once
+
+A design document is read in pieces, between other work. Each block should hold one topic and read in one pass, so the reader never has to read it twice:
+
+- **A paragraph past about four sentences splits,** at the point where its topic turns.
+- **Three or more parallel facts are bullets,** one fact each, not a sentence strung with commas.
+- **A semicolon joining two facts** is usually two bullets, or two sentences.
+- **A paragraph led by a bold phrase that runs past a few lines** becomes a subheading with the bold phrase as its title, and its sentences become paragraphs or bullets under it.
+
+Check each block as you write it, not only at the end.
+
 ## Decisions are tick boxes
 
 Each decision the reader must make is written as the `codoc` skill's *Choices are tick boxes and choice lists* says: one answer you recommend with a marked `Approve` box (`- [ ] {.decision}`), or a real pick as a marked choice list (`- ( ) {.decision}`), with *Pick:* naming who decides when there are several reviewers. In a design document:
@@ -116,7 +127,7 @@ What you read in the code is stated plainly. Mark the rest where it appears: "in
 
 ## Revising
 
-After feedback, cut as well as add, so the document stays as easy to read as the first draft.
+After feedback, cut as well as add, so the document stays as easy to read as the first draft. After each round, read again every block you touched against *Blocks a reader takes in at once*: answers to comments are where long paragraphs grow.
 
 Once the user has approved the document, the design can still change, most often when building turns up something it didn't foresee. When it does, ask yourself whether the change needs the user's approval before you build on it. A change to what is built or how does; wording that changes nothing built doesn't. *(builder's call)* is for choices the approved design leaves open, never a way around that approval.
 
@@ -128,7 +139,7 @@ For each section, ask whether the reader's decision would change without it, and
 
 Then have a fresh reader review the document, and finish that review yourself, so the user gets a finished document and only the questions that are truly theirs.
 
-1. **Start a fresh subagent** that knows nothing of the conversation. Give it the document's url (and the PRD's, if there is one) and this brief: read it as the builder who must plan the work from it, checking its claims in the code; leave a comment, with the hat `reader`, on each place where you would have to ask or guess and a wrong guess would matter, on each claim the code doesn't bear out, and on each process told as a paragraph instead of numbered steps or a sequence diagram; nothing you could settle yourself, and no wording nitpicks. Each round is a full review: read the whole document again, and new comments are expected.
+1. **Start a fresh subagent** that knows nothing of the conversation. Give it the document's url (and the PRD's, if there is one) and this brief: read it as the builder who must plan the work from it, checking its claims in the code; leave a comment, with the hat `reader`, on each place where you would have to ask or guess and a wrong guess would matter, on each claim the code doesn't bear out, on each process told as a paragraph instead of numbered steps or a sequence diagram, and on any paragraph you had to read twice, or that holds several topics; nothing you could settle yourself, and no wording nitpicks. Each round is a full review: read the whole document again, and new comments are expected.
 2. **Answer every comment yourself.** If the conversation or the code answers it, write the answer into the document. If it is minor, decide it and mark it *(builder's call)*. Then reply saying what you changed, with links to where (`codoc` skill, *In a comment or a reply*), and resolve the reader's thread: this skill asks you to. A thread a person started, such as the user's own comment, gets the same answer and a reply but stays open: they resolve it, and you resolve it only if the user asks you to. Only a question the user alone can answer stays open: reply that it waits for them, mark it *(open)* in the text, and give it a decision with an Approve box there.
 3. **Send the reader back** (the same subagent, whose agenda shows your replies and changes) until it leaves no new comment, at most three rounds.
 4. **Hand over** with the open questions, each linked to its comment. Never hand over with a reader's comment unanswered.
@@ -137,6 +148,6 @@ Skip the check for a one-page note on a small change.
 
 ## In Codoc
 
-Use the `codoc` skill for the tools. Create the document with `create_document`, with a `request_key` and labels. Call `list_labels` first; a design note gets the design-note label (such as `dd`) and the project's label, where they exist. Put the PRD link on the first line, and add the link back to the PRD with an edit. Diagrams are Mermaid code blocks with lines of 100 characters or fewer.
+Use the `codoc` skill for the tools. Create the document with `create_document`, with a `request_key` and labels. Call `list_labels` first; a design note gets the design-note label (such as `dd`) and the project's label, where they exist. Put the PRD link on the first line, and add the link back to the PRD with an edit. Diagrams are Mermaid code blocks.
 
 For a split design, create the master first, then each sub design with a link to the master's `url` and the same labels, then edit the master to link to each sub design's `url`.

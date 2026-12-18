@@ -22,7 +22,6 @@ A ```` ```vega-lite ```` fence is a chart. Codoc's server draws it into a pictur
 - **Leave colours and fonts out** unless they carry meaning. The theme is applied in light and dark, and exports always use light.
 - **Limits:** a `sequence` can make up to 2,000 values, the source can be up to 200,000 characters, width and height up to 5,000, `tickCount` and `maxbins` up to 1,000, density `steps` up to 10,000, and the picture up to 5 MiB.
 - **If a chart is refused,** the error says why. Reduce the data rather than trying to get round a limit.
-- Keep every line of the source to 100 characters or fewer.
 
 ## Traps
 
@@ -53,8 +52,14 @@ Small data goes in the chart's source. For anything larger, send a JSON array of
 
 ## Themes
 
-Every chart is drawn in the organisation's default theme. Chart themes are assets (`list_assets(type: "chart_theme")`), but a chart can't be given one yet, so don't write a theme's colours into a chart's source to imitate it.
+A chart with no theme is drawn in the organisation's default chart theme, as it stands. Chart themes are assets (`list_assets(type: "chart_theme")`). To give a chart another one:
+
+1. `use_asset(asset, doc)` with the theme gives a reference sealed to that document.
+2. Put `theme="<reference>"` on the chart's fence line, beside any `data.…` reference, exactly as issued: ```` ```vega-lite theme="…" ````. A chart has one theme.
+3. The document keeps that version of the theme, even if the asset later changes or is deleted.
+
+Never write a theme's colours into a chart's source to imitate it: use the theme.
 
 ## Showing a chart in chat
 
-`draw_chart(doc, block, scheme?)` gets a picture of a chart. It comes as a PNG image beside the answer, so show the user that image. It's in the light scheme unless they ask for dark, and viewer access is enough. If the answer has `format: "svg"`, a PNG can't be made here: tell the user what `message` says.
+`draw_chart(doc, block, scheme?)` gets a picture of a chart. It comes as a PNG image beside the answer, and clients that show tool images (Claude Code does) show it to the person with that answer: don't send it again, refer to it in your reply. It's in the light scheme unless they ask for dark, and viewer access is enough. If the answer has `format: "svg"`, a PNG can't be made here: tell the user what `message` says.
