@@ -328,7 +328,7 @@ Refused, with nothing created: suggestion spans, comment markers and block comme
 
 | code | do |
 |---|---|
-| `label_duplicate` | A label with that name, or nearly, exists: `details.existing` is its id. Use it. |
+| `label_duplicate` | A label with that name exists: `details.existing` is its id. Use it. |
 | `unknown_label` | The message lists the labels. A label you deleted is gone. |
 | `label_in_use` | `delete_label`'s `documents` was not the real number, which is in `details.documents`. Tell the user before sending it. |
 | `forbidden` | A built-in label, which can't be deleted. |

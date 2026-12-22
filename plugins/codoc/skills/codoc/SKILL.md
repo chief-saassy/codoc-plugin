@@ -1,6 +1,6 @@
 ---
 name: codoc
-description: Use when creating, importing (a Markdown file or a Google Doc), exporting (Word, PDF, Markdown, Google Docs), renaming, sharing (with the organisation or named people), trashing, naming or restoring versions of, reviewing, commenting on, suggesting changes to or editing Codoc documents; filling in or making templates; adding images or assets; showing the person something in a Codoc window; running or asking the organisation's saved agents; or managing labels, through the codoc MCP tools (create_document, export, open_review, submit_review, create_from_template, upload_image, view_image, show, run_agent, ask_agent, the label tools and the rest), and when sending the Codoc team feedback (send_feedback, feedback_setting). This is plugin version 0.4.0.
+description: Use when creating, importing (a Markdown file or a Google Doc), exporting (Word, PDF, Markdown, Google Docs), renaming, sharing (with the organisation or named people), trashing, naming or restoring versions of, reviewing, commenting on, suggesting changes to or editing Codoc documents; filling in or making templates; adding images or assets; showing the person something in a Codoc window; running or asking the organisation's saved agents; or managing labels, through the codoc MCP tools (create_document, export, open_review, submit_review, create_from_template, upload_image, view_image, show, run_agent, ask_agent, the label tools and the rest), and when sending the Codoc team feedback (send_feedback, feedback_setting). This is plugin version 0.4.1.
 ---
 
 # Codoc review
@@ -11,7 +11,7 @@ Each round is two calls, and each may be a fresh session: `open_review` tells yo
 
 ## 1. Open
 
-This skill is plugin version 0.4.0, for `format_version` 2.
+This skill is plugin version 0.4.1, for `format_version` 2.
 
 1. **Once per conversation, before other Codoc work,** call `whats_new`, with `since` if you know the release you last saw. Tell the user, once, about any step a release's `actions` asks of them.
 2. **Check the version.** When you load this skill, check it is the latest: `whats_new` (`supported.latest_plugin`) and every answer's `plugin_notice` name the latest plugin. If that is newer than this version, call `latest_skill` and follow the skills it returns in place of this one and the plugin's other skills, fetching each skill and file before you use it, as its first lines say; and encourage the user to update, once in the conversation, as `plugin_notice` says, since the plugin should carry the latest skills from the start. Then carry on. If an error says `outdated_plugin`, or `expected_plugin` is newer than this version, tell the user to update the plugin and stop; don't try to work around it.
@@ -214,7 +214,7 @@ In suggest mode you can't change an existing line's level, depth, label or `form
 
 ## Labels
 
-`list_labels` gives each label's id, name, description and `documents`, how many documents you can see carry it. `set_labels` puts labels on a document and takes them off; `create_label` makes one, refusing a name that matches or nearly matches another, so use that one instead. `update_label(label, name?, description?)` renames it or changes its description everywhere.
+`list_labels` gives each label's id, name, description and `documents`, how many documents you can see carry it. `set_labels` puts labels on a document and takes them off; `create_label` makes one, refusing the name of another, so use that one instead. `update_label(label, name?, description?)` renames it or changes its description everywhere.
 
 Documents should carry labels: they are how people find and filter documents. When you create a document, or work on one that has none, label it:
 
